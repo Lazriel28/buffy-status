@@ -1,29 +1,47 @@
-// Buffy status widget v3 for Scriptable (home screen)
+// Buffy status widget v4 for Scriptable (home screen)
 const STATUS_URL = "https://raw.githubusercontent.com/Lazriel28/buffy-status/main/status.json"
 
-function dotBrain(active, size) {
+// A face drawn only with tiny dots.
+function dotFace(active, size) {
   const ctx = new DrawContext()
   ctx.size = new Size(size, size)
   ctx.opaque = false
   ctx.respectScreenScale = true
-  const pts = [
-    [0.50,0.10],[0.36,0.14],[0.64,0.14],[0.24,0.26],[0.76,0.26],
-    [0.18,0.42],[0.82,0.42],[0.20,0.58],[0.80,0.58],[0.28,0.72],
-    [0.72,0.72],[0.38,0.84],[0.62,0.84],[0.50,0.30],[0.50,0.50],
-    [0.38,0.50],[0.62,0.50],[0.50,0.70],[0.44,0.24],[0.56,0.24]
-  ]
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i]
-    const r = active ? size * 0.085 : size * 0.06
-    ctx.setFillColor(new Color(active ? "#5ff2c2" : "#7a8699", 0.95))
-    ctx.fillEllipse(new Rect(p[0] * size - r / 2, p[1] * size - r / 2, r, r))
+  const n = 11
+  const step = size / (n + 1)
+  const cx = (n - 1) / 2
+  const cy = (n - 1) / 2
+  const r = size * 0.038
+  const dot = (gx, gy, col, rr) => {
+    ctx.setFillColor(col)
+    const x = step * (gx + 1)
+    const y = step * (gy + 1)
+    ctx.fillEllipse(new Rect(x - rr, y - rr, rr * 2, rr * 2))
   }
-  const cr = size * (active ? 0.30 : 0.22)
-  ctx.setFillColor(new Color(active ? "#0A9BFF" : "#3a4a66", 0.35))
-  ctx.fillEllipse(new Rect(size / 2 - cr / 2, size / 2 - cr / 2, cr, cr))
-  ctx.setFillColor(new Color("#ffffff", active ? 0.95 : 0.5))
-  const sr = size * 0.08
-  ctx.fillEllipse(new Rect(size / 2 - sr / 2, size / 2 - sr / 2, sr, sr))
+  const on = active ? new Color("#5ff2c2", 0.95) : new Color("#7a8699", 0.85)
+  const bright = active ? new Color("#ffffff", 1) : new Color("#b8c6d8", 0.9)
+
+  for (let gy = 0; gy < n; gy++) {
+    for (let gx = 0; gx < n; gx++) {
+      const dx = gx - cx
+      const dy = gy - cy
+      const d = Math.sqrt(dx * dx + dy * dy)
+      if (d <= 5.1) dot(gx, gy, on, r)
+    }
+  }
+  dot(3, 4, bright, r * 1.5)
+  dot(7, 4, bright, r * 1.5)
+  if (active) {
+    dot(3, 7, bright, r * 1.2)
+    dot(4, 8, bright, r * 1.2)
+    dot(5, 8, bright, r * 1.2)
+    dot(6, 8, bright, r * 1.2)
+    dot(7, 7, bright, r * 1.2)
+  } else {
+    dot(4, 7, bright, r * 1.2)
+    dot(5, 7, bright, r * 1.2)
+    dot(6, 7, bright, r * 1.2)
+  }
   return ctx.getImage()
 }
 
@@ -49,8 +67,8 @@ async function main() {
   row.layoutHorizontally()
   row.topAlignContent()
 
-  const pic = row.addImage(dotBrain(active, 64))
-  pic.imageSize = new Size(46, 46)
+  const pic = row.addImage(dotFace(active, 64))
+  pic.imageSize = new Size(48, 48)
   row.addSpacer(8)
 
   const col = row.addStack()
