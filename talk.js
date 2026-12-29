@@ -2,7 +2,13 @@
 const TOPIC = "https://ntfy.sh/buffy-msg-7f3a91c2"
 
 if (config.runsInWidget) {
-  // iOS does not allow alerts inside a widget: open the Scriptable app instead
+  // iOS does not allow alerts inside a widget: show a small view, then open the app
+  let w = new ListWidget()
+  w.backgroundColor = new Color("#0b1020")
+  let t = w.addText("Opening Talk...")
+  t.textColor = new Color("#5ff2c2")
+  t.font = Font.boldSystemFont(14)
+  Script.setWidget(w)
   Safari.open("scriptable:///run?scriptName=Talk")
 } else {
   let a = new Alert()
