@@ -1,6 +1,11 @@
-// Buffy status widget v5 for Scriptable (home screen)
-const STATUS_URL = "https://raw.githubusercontent.com/Lazriel28/buffy-status/main/status.json"
+// Buffy status widget v6 for Scriptable (home screen)
+// Live source: Lenovo watcher over Tailscale HTTPS (fresh every 2 seconds).
+// Fallback: the GitHub status.json if the Lenovo cannot be reached.
+// iOS decides when the widget actually refreshes; refreshAfterDate asks for 1 minute.
+const LIVE_URL = "https://ki-21873eh2lenox270.tail440a63.ts.net:4796/status.json"
+const FALLBACK_URL = "https://raw.githubusercontent.com/Lazriel28/buffy-status/main/status.json"
 const TALK_URL = "https://raw.githack.com/Lazriel28/buffy-status/main/talk.html"
+const REFRESH_MS = 60 * 1000
 
 function dotFace(active, size) {
   const ctx = new DrawContext()
@@ -45,17 +50,26 @@ function dotFace(active, size) {
   return ctx.getImage()
 }
 
-async function main() {
-  let data = null
+async function fetchStatus(url) {
   try {
-    const req = new Request(STATUS_URL + "?t=" + Date.now())
-    req.timeoutInterval = 10
-    data = await req.loadJSON()
-  } catch (e) { data = null }
+    const req = new Request(url + "?t=" + Date.now())
+    req.timeoutInterval = 6
+    req.headers = { "Cache-Control": "no-cache", "Pragma": "no-cache" }
+    return await req.loadJSON()
+  } catch (e) {
+    return null
+  }
+}
+
+async function main() {
+  // Try the fresh Lenovo source first, then the GitHub copy.
+  let data = await fetchStatus(LIVE_URL)
+  let live = !!(data && data.live)
+  if (!data) data = await fetchStatus(FALLBACK_URL)
 
   const active = !!(data && data.working && data.working.length > 0)
   const w = new ListWidget()
-  w.refreshAfterDate = new Date(Date.now() + 10 * 60 * 1000)
+  w.refreshAfterDate = new Date(Date.now() + REFRESH_MS)
   w.url = TALK_URL
 
   const g = new LinearGradient()
@@ -123,7 +137,7 @@ async function main() {
   }
 
   w.addSpacer()
-  const foot = w.addText((data && data.updated ? "updated " + data.updated + " · " : "") + "tap to type to Buffy")
+  const foot = w.addText((data && data.updated ? "updated " + data.updated + (live ? " · live" : "") + " · " : "") + "tap to type to Buffy")
   foot.font = Font.systemFont(8)
   foot.textColor = new Color("#7a8699")
 
