@@ -1,4 +1,4 @@
-// Talk to Buffy: tap OK to send me a message
+// Talk to Buffy: shows a text box, sends the message to Buffy
 const TOPIC = "https://ntfy.sh/buffy-msg-7f3a91c2"
 
 let a = new Alert()
@@ -13,16 +13,12 @@ if (i !== -1) {
     let r = new Request(TOPIC)
     r.method = "POST"
     r.body = "From Andrew: " + t
-    await r.load()
+    let sent = false
+    try { await r.load(); sent = r.response.statusCode === 200 } catch (e) { sent = false }
     let done = new Alert()
-    done.title = "Sent to Buffy"
-    done.message = t
+    done.title = sent ? "Sent to Buffy" : "Could not send"
+    done.message = sent ? t : "Check your internet and try again."
     done.addAction("OK")
     await done.presentAlert()
-    await r.load()
-    let d = new Alert()
-    d.title = "Sent to Buffy"
-    d.message = t
-    d.addAction("OK")
   }
 }
