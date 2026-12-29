@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1020">
+<title>Talk to Buffy</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #16233f, #0b1020 70%);
+    color: #e6edf5; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .wrap { width: 100%; max-width: 520px; }
+  h1 { font-size: 18px; margin: 0 0 4px; letter-spacing: .08em; color: #5ff2c2; }
+  p.sub { margin: 0 0 18px; font-size: 13px; color: #9aa7b8; }
+  textarea {
+    width: 100%; min-height: 150px; padding: 14px; font-size: 17px; line-height: 1.4;
+    border-radius: 14px; border: 1px solid #2a3a55; background: #101828; color: #fff;
+    resize: vertical;
+  }
+  textarea:focus { outline: 2px solid #00D1C1; border-color: #00D1C1; }
+  button {
+    margin-top: 12px; width: 100%; padding: 16px; font-size: 17px; font-weight: 600;
+    border: 0; border-radius: 14px; background: #00D1C1; color: #06231f;
+  }
+  button:disabled { opacity: .6; }
+  #msg { margin-top: 14px; font-size: 14px; min-height: 20px; }
+  .ok { color: #5ff2c2; }
+  .bad { color: #ff8a8a; }
+  code { color: #D94BFF; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>BUFFY</h1>
+  <p class="sub">Type a message. It goes straight to Buffy and she answers in the chat.</p>
+  <textarea id="t" placeholder="What do you need?" autocapitalize="sentences"></textarea>
+  <button id="b">Send</button>
+  <div id="msg"></div>
+</div>
+<script>
+const TOPIC = "https://ntfy.sh/buffy-msg-7f3a91c2";
+const t = document.getElementById("t");
+const b = document.getElementById("b");
+const msg = document.getElementById("msg");
+t.value = localStorage.getItem("draft") || "";
+t.addEventListener("input", () => localStorage.setItem("draft", t.value));
+b.addEventListener("click", async () => {
+  const text = t.value.trim();
+  if (!text) { msg.textContent = "Type something first."; msg.className = "bad"; return; }
+  b.disabled = true;
+  msg.textContent = "Sending..."; msg.className = "";
+  try {
+    const r = await fetch(TOPIC, { method: "POST", body: "From Andrew: " + text });
+    if (r.ok) {
+      msg.textContent = "Sent. Buffy has it.";
+      msg.className = "ok";
+      t.value = ""; localStorage.removeItem("draft");
+    } else {
+      msg.textContent = "Could not send. Try again."; msg.className = "bad";
+    }
+  } catch (e) {
+    msg.textContent = "Could not send. Check your internet."; msg.className = "bad";
+  }
+  b.disabled = false;
+});
+</script>
+</body>
+</html>
