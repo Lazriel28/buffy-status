@@ -1,7 +1,7 @@
-// Buffy status widget v4 for Scriptable (home screen)
+// Buffy status widget v5 for Scriptable (home screen)
 const STATUS_URL = "https://raw.githubusercontent.com/Lazriel28/buffy-status/main/status.json"
+const TALK_URL = "https://raw.githack.com/Lazriel28/buffy-status/main/talk.html"
 
-// A face drawn only with tiny dots.
 function dotFace(active, size) {
   const ctx = new DrawContext()
   ctx.size = new Size(size, size)
@@ -56,7 +56,7 @@ async function main() {
   const active = !!(data && data.working && data.working.length > 0)
   const w = new ListWidget()
   w.refreshAfterDate = new Date(Date.now() + 10 * 60 * 1000)
-  w.url = "https://freebuff.com/"
+  w.url = TALK_URL
 
   const g = new LinearGradient()
   g.colors = [new Color("#0b1020"), new Color("#141e33")]
@@ -123,7 +123,7 @@ async function main() {
   }
 
   w.addSpacer()
-  const foot = w.addText((data && data.updated ? "updated " + data.updated + " · " : "") + "tap to message Buffy")
+  const foot = w.addText((data && data.updated ? "updated " + data.updated + " · " : "") + "tap to type to Buffy")
   foot.font = Font.systemFont(8)
   foot.textColor = new Color("#7a8699")
 
