@@ -1,5 +1,4 @@
-// Buffy status widget v2 for Scriptable (home screen + lock screen)
-// Loaded from GitHub, so tweaks arrive without pasting again.
+// Buffy status widget v3 for Scriptable (home screen)
 const STATUS_URL = "https://raw.githubusercontent.com/Lazriel28/buffy-status/main/status.json"
 
 function dotBrain(active, size) {
@@ -28,18 +27,6 @@ function dotBrain(active, size) {
   return ctx.getImage()
 }
 
-function bar(frac, width, height) {
-  const ctx = new DrawContext()
-  ctx.size = new Size(width, height)
-  ctx.opaque = false
-  ctx.respectScreenScale = true
-  ctx.setFillColor(new Color("#22304a", 1))
-  ctx.fillRect(new Rect(0, 0, width, height))
-  ctx.setFillColor(new Color("#00D1C1", 1))
-  ctx.fillRect(new Rect(0, 0, Math.max(2, width * frac), height))
-  return ctx.getImage()
-}
-
 async function main() {
   let data = null
   try {
@@ -60,10 +47,10 @@ async function main() {
 
   const row = w.addStack()
   row.layoutHorizontally()
-  row.centerAlignContent()
+  row.topAlignContent()
 
   const pic = row.addImage(dotBrain(active, 64))
-  pic.imageSize = new Size(54, 54)
+  pic.imageSize = new Size(46, 46)
   row.addSpacer(8)
 
   const col = row.addStack()
@@ -72,6 +59,7 @@ async function main() {
   const head = col.addText(active ? "BUFFY · WORKING" : "BUFFY")
   head.font = Font.boldSystemFont(10)
   head.textColor = new Color(active ? "#5ff2c2" : "#7fd4ff")
+  col.addSpacer(2)
 
   if (!data) {
     const err = col.addText("Cannot reach Buffy")
@@ -79,32 +67,46 @@ async function main() {
     err.textColor = new Color("#ffffff")
   } else if (!active) {
     const idle = col.addText("Nothing running")
-    idle.font = Font.boldSystemFont(15)
+    idle.font = Font.boldSystemFont(14)
     idle.textColor = new Color("#ffffff")
     const sub = col.addText(data.note || "")
-    sub.font = Font.systemFont(11)
+    sub.font = Font.systemFont(10)
     sub.textColor = new Color("#9aa7b8")
   } else {
-    for (let i = 0; i < Math.min(3, data.working.length); i++) {
+    for (let i = 0; i < Math.min(2, data.working.length); i++) {
       const job = data.working[i]
       const t = col.addText(job.title)
-      t.font = Font.boldSystemFont(13)
+      t.font = Font.boldSystemFont(12)
       t.textColor = new Color("#ffffff")
       t.lineLimit = 1
       const d = col.addText(job.doing + (job.runningFor ? " · " + job.runningFor : ""))
-      d.font = Font.systemFont(10)
+      d.font = Font.systemFont(9)
       d.textColor = new Color("#b8c6d8")
-      d.lineLimit = 2
+      d.lineLimit = 1
+      if (job.eta) {
+        const e = col.addText(job.eta)
+        e.font = Font.mediumSystemFont(10)
+        e.textColor = new Color("#E0A03C")
+        e.lineLimit = 1
+      }
       col.addSpacer(2)
     }
   }
 
-  w.addSpacer(4)
-  const bimg = w.addImage(bar(active ? 0.72 : 0.08, 220, 4))
-  bimg.imageSize = new Size(220, 4)
+  if (data && data.audiobooks) {
+    w.addSpacer(4)
+    const ab = w.addText("AUDIOBOOKS")
+    ab.font = Font.boldSystemFont(8)
+    ab.textColor = new Color("#D94BFF")
+    const abl = w.addText(data.audiobooks)
+    abl.font = Font.systemFont(10)
+    abl.textColor = new Color("#e6edf5")
+    abl.lineLimit = 2
+  }
 
-  const foot = w.addText(data && data.updated ? "updated " + data.updated : "")
-  foot.font = Font.systemFont(9)
+  w.addSpacer()
+  const foot = w.addText((data && data.updated ? "updated " + data.updated + " · " : "") + "tap to message Buffy")
+  foot.font = Font.systemFont(8)
   foot.textColor = new Color("#7a8699")
 
   if (config.runsInWidget) {
