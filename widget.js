@@ -50,6 +50,23 @@ function dotFace(active, size) {
   return ctx.getImage()
 }
 
+// "2027-01-01 13:40 ET" becomes "updated 12 min ago" when it can be read,
+// so an old file is easy to spot. If the text does not parse, it is shown as is.
+function ageText(stamp) {
+  if (!stamp) return ""
+  const m = String(stamp).match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/)
+  if (!m) return "updated " + stamp
+  const when = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]))
+  const mins = Math.round((Date.now() - when.getTime()) / 60000)
+  if (!isFinite(mins) || mins < 0) return "updated " + stamp
+  if (mins < 1) return "updated just now"
+  if (mins < 60) return "updated " + mins + (mins === 1 ? " min ago" : " mins ago")
+  const hours = Math.round(mins / 60)
+  if (hours < 24) return "updated " + hours + (hours === 1 ? " hour ago" : " hours ago")
+  const days = Math.round(hours / 24)
+  return "updated " + days + (days === 1 ? " day ago" : " days ago")
+}
+
 async function fetchStatus(url) {
   try {
     const req = new Request(url + "?t=" + Date.now())
@@ -137,7 +154,7 @@ async function main() {
   }
 
   w.addSpacer()
-  const foot = w.addText((data && data.updated ? "updated " + data.updated + (live ? " · live" : "") + " · " : "") + "tap to type to Buffy")
+  const foot = w.addText((data && data.updated ? ageText(data.updated) + (live ? " · live" : "") + " · " : "") + "tap to type to Buffy")
   foot.font = Font.systemFont(8)
   foot.textColor = new Color("#7a8699")
 
